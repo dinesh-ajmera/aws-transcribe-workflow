@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block content %}
+{% if report %}
+<section class="card">
+  <ul class="report">{% for line in report %}<li>{{ line }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+<form method="post" class="card danger-card" id="clear-form" data-loading>
+  <p class="warning">{{ icon('alert') }}<span>This deletes <strong>every</strong> EC2 instance, S3 bucket (with all its files) and Transcribe job in this AWS account and region. It cannot be undone. Use a practice account.</span></p>
+  <div class="field">
+    <label for="confirm">Type DELETE to enable the button</label>
+    <input id="confirm" name="confirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  </div>
+  <button class="btn danger" type="submit" id="clear-btn" disabled data-loading-text="Deleting...">Delete everything</button>
+</form>
+{% endblock %}

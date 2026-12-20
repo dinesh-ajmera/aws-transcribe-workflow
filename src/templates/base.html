@@ -1,0 +1,61 @@
+{% from '_macros.html' import icon, banner %}
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ current.label if current else 'Home' }} | Transcribe Desk</title>
+  <script>try{var t=localStorage.getItem('td-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="side" id="side">
+    <div class="side-top">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="brand-text">Transcribe Desk<small>Audio to text on AWS</small></span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">{{ icon('menu') }}</button>
+    </div>
+    <nav id="nav" class="nav" aria-label="Workflow">
+      <ol class="track">
+        {% for s in steps if not s.danger %}
+        <li><a class="step{{ ' active' if request.endpoint == s.endpoint }}" data-endpoint="{{ s.endpoint }}"
+               href="{{ url_for(s.endpoint) }}" {% if request.endpoint == s.endpoint %}aria-current="page"{% endif %}>
+          <span class="node">{{ loop.index }}</span><span class="step-label">{{ s.label }}</span></a></li>
+        {% endfor %}
+      </ol>
+      {% for s in steps if s.danger %}
+      <a class="step danger-link{{ ' active' if request.endpoint == s.endpoint }}" href="{{ url_for(s.endpoint) }}">
+        <span class="node">{{ icon('trash') }}</span><span class="step-label">{{ s.label }}</span></a>
+      {% endfor %}
+    </nav>
+    <div class="side-foot">
+      <p class="region">Region <strong>{{ region }}</strong></p>
+      <div class="foot-actions">
+        <button type="button" class="link-btn" data-theme-toggle>Switch theme</button>
+        <button type="button" class="link-btn" data-reset>Reset progress</button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" class="main">
+    <header class="page-head">
+      <h1>{{ current.label if current else 'Turn audio into text' }}</h1>
+      <p class="lede">{{ current.desc if current else 'Work through the steps in order: store audio in S3, transcribe it, then read, download or translate the text.' }}</p>
+    </header>
+    <div id="result-slot" aria-live="polite">
+      {% if status %}{{ banner(status, kind, next_url, next_label) }}{% endif %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script type="application/json" id="remember">{{ (remember or {})|tojson }}</script>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

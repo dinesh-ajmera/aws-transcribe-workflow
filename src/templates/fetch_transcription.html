@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block content %}
+<form method="post" class="card inline-form" id="fetch-form" data-loading>
+  <div class="field grow">
+    <label for="job_name">Job name</label>
+    <input id="job_name" name="job_name" type="text" value="{{ job_name or '' }}"
+           placeholder="transcribe-job-1700000000" autocomplete="off" autocapitalize="none" spellcheck="false"
+           required data-remember="job">
+  </div>
+  <button class="btn" type="submit" data-loading-text="Checking...">Get transcript</button>
+</form>
+
+{% if pending %}
+<div class="poll" data-poll="8" role="status">
+  <span>Checking again in <strong data-poll-count>8</strong>s</span>
+  <button type="button" class="link-btn" data-poll-cancel>Stop</button>
+</div>
+{% endif %}
+
+{% if output %}
+<section class="card output-card">
+  <div class="output-bar">
+    <h2>Transcript</h2>
+    <div class="output-actions">
+      <button type="button" class="btn small secondary" data-copy="#output">{{ icon('copy') }}<span>Copy</span></button>
+      <a class="btn small secondary" href="{{ url_for('download_transcription', job_name=job_name) }}">{{ icon('download') }}<span>Download .txt</span></a>
+      <form method="post" action="{{ url_for('translate_text') }}">
+        <input type="hidden" name="prefill" value="1">
+        <input type="hidden" name="text" value="{{ output }}">
+        <button type="submit" class="btn small">{{ icon('language') }}<span>Translate</span></button>
+      </form>
+    </div>
+  </div>
+  <div class="output" id="output" tabindex="0">{{ output }}</div>
+</section>
+{% endif %}
+{% endblock %}

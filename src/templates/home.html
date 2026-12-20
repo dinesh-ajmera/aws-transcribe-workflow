@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<section id="resume" class="resume" hidden aria-label="Where you left off">
+  <h2>Where you left off</h2>
+  <ul id="resume-list"></ul>
+</section>
+
+<ol class="flow">
+  {% for s in steps if not s.danger %}
+  <li>
+    <a class="flow-row" href="{{ url_for(s.endpoint) }}">
+      <span class="node" data-endpoint="{{ s.endpoint }}">{{ loop.index }}</span>
+      <span class="flow-text"><strong>{{ s.label }}</strong><span>{{ s.desc }}</span></span>
+      <span class="flow-go">Open</span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+
+{% for s in steps if s.danger %}
+<a class="flow-row danger-row" href="{{ url_for(s.endpoint) }}">
+  <span class="flow-text"><strong>{{ s.label }}</strong><span>{{ s.desc }}</span></span>
+  <span class="flow-go">Open</span>
+</a>
+{% endfor %}
+{% endblock %}

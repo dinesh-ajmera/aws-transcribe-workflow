@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block content %}
+<form method="post" class="card" data-loading>
+  <div class="field">
+    <label for="text">Text to translate</label>
+    <textarea id="text" name="text" rows="7" placeholder="Paste or type text here" required>{{ text or '' }}</textarea>
+    <p class="hint counter"><span id="byte-count">0</span> of 10,000 bytes</p>
+  </div>
+
+  <div class="lang-row">
+    <div class="field">
+      <label for="source">From</label>
+      <select id="source" name="source">
+        <option value="auto" {{ 'selected' if (source or 'auto') == 'auto' }}>Detect language</option>
+        {% for code, name in languages %}<option value="{{ code }}" {{ 'selected' if source == code }}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="button" class="icon-btn" id="swap" aria-label="Swap languages">{{ icon('swap') }}</button>
+    <div class="field">
+      <label for="target">To</label>
+      <select id="target" name="target">
+        {% for code, name in languages %}<option value="{{ code }}" {{ 'selected' if (target or 'hi') == code }}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <button class="btn" type="submit" data-loading-text="Translating...">Translate</button>
+</form>
+
+{% if output %}
+<section class="card output-card">
+  <div class="output-bar">
+    <h2>Translation</h2>
+    <div class="output-actions">
+      <button type="button" class="btn small secondary" data-copy="#output">{{ icon('copy') }}<span>Copy</span></button>
+    </div>
+  </div>
+  <div class="output" id="output" tabindex="0">{{ output }}</div>
+</section>
+{% endif %}
+{% endblock %}

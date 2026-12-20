@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<form method="get" class="card inline-form" data-loading>
+  <div class="field grow">
+    <label for="bucket_name">Bucket name</label>
+    <input id="bucket_name" name="bucket_name" type="text" value="{{ request.args.get('bucket_name', '') }}"
+           placeholder="my-audio-bucket-2026" autocomplete="off" autocapitalize="none" spellcheck="false"
+           required data-remember="bucket">
+  </div>
+  <button class="btn" type="submit" data-loading-text="Loading...">List files</button>
+</form>
+
+{% if objects %}
+<section class="card table-card">
+  <div class="table-tools">
+    <label class="sr-only" for="filter">Filter files</label>
+    <input id="filter" type="search" placeholder="Filter by file name" autocomplete="off">
+  </div>
+  <table class="files" id="files">
+    <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Modified</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+    <tbody>
+      {% for o in objects %}
+      <tr>
+        <td data-label="File" class="key">{{ o.key }}</td>
+        <td data-label="Size">{{ o.size }}</td>
+        <td data-label="Modified">{{ o.modified }}</td>
+        <td class="act">
+          {% if o.can_transcribe %}
+          <a class="btn small secondary" href="{{ url_for('start_transcription', bucket_name=bucket, audio_file_name=o.key) }}">Transcribe</a>
+          {% else %}<span class="muted">Not audio</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted none" id="no-match" hidden>No files match that filter.</p>
+</section>
+{% endif %}
+{% endblock %}

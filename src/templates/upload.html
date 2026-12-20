@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="card" id="upload-form" data-ajax-upload>
+  <div class="field">
+    <label for="bucket_name">Bucket name</label>
+    <input id="bucket_name" name="bucket_name" type="text" value="{{ request.form.get('bucket_name', '') }}"
+           placeholder="my-audio-bucket-2026" autocomplete="off" autocapitalize="none" spellcheck="false"
+           required data-remember="bucket">
+  </div>
+
+  <div class="field">
+    <span class="label" id="file-label">Audio file</span>
+    <label class="dropzone" for="file" id="dropzone">
+      <input id="file" name="file" type="file" accept="audio/*,video/mp4,video/webm,.m4a,.amr" required aria-describedby="file-label">
+      {{ icon('upload') }}
+      <span class="dz-title">Choose a file or drop it here</span>
+      <span class="dz-sub">MP3, WAV, M4A, FLAC, OGG, AMR, MP4 or WebM, up to 500 MB</span>
+    </label>
+    <div class="picked" id="picked" hidden>
+      {{ icon('file') }}
+      <span class="picked-name" id="picked-name"></span>
+      <span class="picked-size" id="picked-size"></span>
+      <button type="button" class="link-btn" id="picked-clear">Remove</button>
+    </div>
+    <div class="progress" id="progress" hidden>
+      <progress id="progress-bar" max="100" value="0" aria-label="Upload progress"></progress>
+      <span id="progress-text">0%</span>
+    </div>
+  </div>
+
+  <button class="btn" type="submit" id="upload-btn" data-loading-text="Uploading...">Upload file</button>
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<form method="post" class="card" data-loading>
+  <div class="field">
+    <label for="bucket_name">Bucket name</label>
+    <input id="bucket_name" name="bucket_name" type="text" value="{{ request.form.get('bucket_name', '') }}"
+           placeholder="my-audio-bucket-2026" autocomplete="off" autocapitalize="none" spellcheck="false"
+           required data-remember="bucket">
+    <p class="hint">3 to 63 characters: lowercase letters, numbers, dots and hyphens. The name must be unique across all of AWS.</p>
+  </div>
+  <button class="btn" type="submit" data-loading-text="Creating bucket...">Create bucket</button>
+</form>
+{% endblock %}
