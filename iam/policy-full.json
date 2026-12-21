@@ -36,12 +36,6 @@
       "Effect": "Allow",
       "Action": ["translate:TranslateText", "comprehend:DetectDominantLanguage"],
       "Resource": "*"
-    },
-    {
-      "Sid": "Ec2CleanupOnly",
-      "Effect": "Allow",
-      "Action": ["ec2:DescribeInstances", "ec2:TerminateInstances"],
-      "Resource": "*"
     }
   ]
 }
