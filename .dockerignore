@@ -1,0 +1,12 @@
+**/__pycache__/
+*.pyc
+.git/
+.venv/
+.env
+.aws/
+iam/
+docs/
+README.md
+Dockerfile
+docker-compose.yml
+*.zip

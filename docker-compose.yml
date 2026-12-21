@@ -1,0 +1,16 @@
+services:
+  transcribe-desk:
+    build: .
+    image: transcribe-desk
+    ports:
+      - "5000:5000"
+    environment:
+      # Option 1: put these in a .env file next to this file (never commit it)
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-ap-south-1}
+    # Option 2: reuse the credentials from `aws configure` (uncomment, and leave the keys above empty)
+    # volumes:
+    #   - ~/.aws:/home/appuser/.aws:ro
+    restart: unless-stopped
