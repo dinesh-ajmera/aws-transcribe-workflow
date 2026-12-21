@@ -25,7 +25,7 @@ app.config["MAX_CONTENT_LENGTH"] = 500 * 1024 * 1024  # max upload size: 500 MB
 s3 = boto3.client("s3")
 s3_resource = boto3.resource("s3")
 transcribe = boto3.client("transcribe")
-ec2 = boto3.client("ec2")
+#ec2 = boto3.client("ec2")
 translate = boto3.client("translate")
 
 SUPPORTED_FORMATS = {"mp3", "mp4", "wav", "flac", "ogg", "amr", "webm", "m4a"}
@@ -63,7 +63,7 @@ STEPS = [
     {"endpoint": "translate_text", "label": "Translate",
      "desc": "Translate text into another language."},
     {"endpoint": "clear_all", "label": "Clean up", "danger": True,
-     "desc": "Delete every EC2 instance, bucket and job in this account."},
+     "desc": "Delete all bucket and job in this account."},
 ]
 DONE_ENDPOINTS = {s["endpoint"] for s in STEPS if not s.get("danger")}
 
@@ -316,12 +316,12 @@ def translate_text():
 
 
 # ------------------------------------------------------------ Clear everything
-def delete_all_ec2_instances():
-    ids = [i["InstanceId"] for r in ec2.describe_instances()["Reservations"]
-           for i in r["Instances"] if i["State"]["Name"] not in ("terminated", "shutting-down")]
-    if ids:
-        ec2.terminate_instances(InstanceIds=ids)
-    return f"EC2 instances terminated: {len(ids)}"
+#def delete_all_ec2_instances():
+ #   ids = [i["InstanceId"] for r in ec2.describe_instances()["Reservations"]
+  #         for i in r["Instances"] if i["State"]["Name"] not in ("terminated", "shutting-down")]
+   # if ids:
+   #     ec2.terminate_instances(InstanceIds=ids)
+    #return f"EC2 instances terminated: {len(ids)}"
 
 
 def delete_all_s3_buckets():
@@ -352,7 +352,7 @@ def clear_all():
         if request.form.get("confirm", "").strip() != "DELETE":
             return show("clear_all.html", "Type DELETE exactly to confirm. Nothing was deleted.", "error")
         try:
-            report = [delete_all_ec2_instances(), delete_all_s3_buckets(), delete_all_transcription_jobs()]
+            report = [ delete_all_s3_buckets(), delete_all_transcription_jobs()]
         except (ClientError, BotoCoreError) as e:
             return show("clear_all.html", explain("Cleanup stopped", e), "error")
         return show("clear_all.html", "All resources cleared.", report=report,
