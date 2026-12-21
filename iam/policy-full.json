@@ -1,0 +1,47 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "S3Buckets",
+      "Effect": "Allow",
+      "Action": ["s3:CreateBucket", "s3:ListBucket", "s3:ListBucketVersions", "s3:DeleteBucket"],
+      "Resource": "arn:aws:s3:::*"
+    },
+    {
+      "Sid": "S3ListAllBuckets",
+      "Effect": "Allow",
+      "Action": "s3:ListAllMyBuckets",
+      "Resource": "*"
+    },
+    {
+      "Sid": "S3Objects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject", "s3:GetObject", "s3:AbortMultipartUpload",
+        "s3:DeleteObject", "s3:DeleteObjectVersion"
+      ],
+      "Resource": "arn:aws:s3:::*/*"
+    },
+    {
+      "Sid": "Transcribe",
+      "Effect": "Allow",
+      "Action": [
+        "transcribe:StartTranscriptionJob", "transcribe:GetTranscriptionJob",
+        "transcribe:ListTranscriptionJobs", "transcribe:DeleteTranscriptionJob"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Translate",
+      "Effect": "Allow",
+      "Action": ["translate:TranslateText", "comprehend:DetectDominantLanguage"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Ec2CleanupOnly",
+      "Effect": "Allow",
+      "Action": ["ec2:DescribeInstances", "ec2:TerminateInstances"],
+      "Resource": "*"
+    }
+  ]
+}
