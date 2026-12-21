@@ -79,7 +79,7 @@ The app uses your own AWS credentials, so that IAM user or role needs the permis
 | Translate with **Detect language** | Comprehend | `comprehend:DetectDominantLanguage` |
 | **Clean up** (S3) | S3 | `s3:ListAllMyBuckets`, `s3:ListBucket`, `s3:ListBucketVersions`, `s3:DeleteObject`, `s3:DeleteObjectVersion`, `s3:DeleteBucket` |
 | **Clean up** (Transcribe) | Transcribe | `transcribe:ListTranscriptionJobs`, `transcribe:DeleteTranscriptionJob` |
-| **Clean up** (EC2) | EC2 | `ec2:DescribeInstances`, `ec2:TerminateInstances` |
+
 
 If you skip the Clean up page, you can leave out every "Clean up" permission and use `iam/policy-core.json`.
 
@@ -103,9 +103,6 @@ If you skip the Clean up page, you can leave out every "Clean up" permission and
       "Resource": "*" },
     { "Sid": "Translate", "Effect": "Allow",
       "Action": ["translate:TranslateText", "comprehend:DetectDominantLanguage"],
-      "Resource": "*" },
-    { "Sid": "Ec2CleanupOnly", "Effect": "Allow",
-      "Action": ["ec2:DescribeInstances", "ec2:TerminateInstances"],
       "Resource": "*" }
   ]
 }
@@ -194,8 +191,8 @@ for the volume path. Never bake credentials into the image or commit `.env`.
 - AWS usage may cost money. Run Clean up when you finish testing.
 
 ## Warning
-"Clear all services" deletes **all** EC2 instances, S3 buckets and Transcribe jobs in the account and region.
+"Clear all services" deletes **all** S3 buckets and Transcribe jobs in the account and region.
 Use a practice AWS account.
 
 ## Tech
-Python, Flask, boto3 (S3, Transcribe, Translate, EC2), HTML/CSS/JavaScript, Docker
+Python, Flask, boto3 (S3, Transcribe, Translate), HTML/CSS/JavaScript, Docker
