@@ -1,8 +1,13 @@
-# Transcribe Desk (AWS Transcribe Project)
+# Transcribe Desk
 
-A Flask web app that automates an AWS speech-to-text workflow: create an S3 bucket, upload audio (drag and drop),
-list your files, transcribe, download the text, translate it into other languages, and clean up.
-Built during my internship at Linux World.
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-S3%20%7C%20Transcribe%20%7C%20Translate-232F3E?logo=amazonaws&logoColor=white)
+![Docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+A Flask web app that turns audio and video into text on AWS. Upload a file to S3, transcribe it with Amazon
+Transcribe, download the text, and translate it into 30+ languages with Amazon Translate.
+Built during my internship.
 
 ## Features
 - Create S3 bucket (works in any region)
@@ -12,6 +17,19 @@ Built during my internship at Linux World.
 - Fetch the transcribed text, copy it, or download it as a .txt file
 - Translate text between 30+ languages (source language auto-detect supported)
 - Clear all resources (with a typed confirmation)
+
+## How it works
+
+```mermaid
+flowchart LR
+    B[Browser] -->|upload audio| A[Flask app]
+    A -->|store file| S3[(Amazon S3)]
+    A -->|start job| T[Amazon Transcribe]
+    T -->|reads audio| S3
+    T -->|transcript| A
+    A -->|translate text| TR[Amazon Translate]
+    A -->|transcript or translation| B
+```
 
 ## Screenshots
 
@@ -50,9 +68,9 @@ Copy it, download it as a .txt file, or send it to the translator.
 │   ├── policy-full.json        # IAM policy: all features
 │   └── policy-core.json        # IAM policy: everything except "Clean up"
 ├── docs/screenshots/           # Images used in this README
-├── Dockerfile
-├── docker-compose.yml
+├── Dockerfile, docker-compose.yml
 ├── requirements.txt
+├── LICENSE
 └── README.md
 ```
 
@@ -60,6 +78,36 @@ Copy it, download it as a .txt file, or send it to the translator.
 - Python 3.9+ (or Docker)
 - An AWS account and an IAM user with the permissions listed below
 - Amazon S3, Transcribe and Translate must all be available in your region (for example `ap-south-1`, `us-east-1`, `eu-west-1`)
+
+## Quick start (without Docker)
+```bash
+git clone https://github.com/dinesh-ajmera/aws-transcribe-workflow.git
+cd aws-transcribe-workflow
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+aws configure        # access key, secret key, region
+python src/app.py
+```
+Open http://localhost:5000
+
+## Run with Docker
+```bash
+docker build -t transcribe-desk .
+
+# Pass your AWS credentials as environment variables
+docker run --rm -p 5000:5000 \
+  -e AWS_ACCESS_KEY_ID=... -e AWS_SECRET_ACCESS_KEY=... -e AWS_DEFAULT_REGION=ap-south-1 \
+  transcribe-desk
+
+# Or reuse the credentials from `aws configure`
+docker run --rm -p 5000:5000 -v ~/.aws:/home/appuser/.aws:ro transcribe-desk
+```
+Or with Docker Compose. Copy `.env.example` to `.env`, fill it in, then run:
+```bash
+docker compose up --build
+```
+Open http://localhost:5000. On Windows PowerShell put each command on one line and use `$env:USERPROFILE\.aws`
+for the volume path. Never bake credentials into the image or commit `.env`.
 
 ## AWS permissions
 
@@ -79,7 +127,6 @@ The app uses your own AWS credentials, so that IAM user or role needs the permis
 | Translate with **Detect language** | Comprehend | `comprehend:DetectDominantLanguage` |
 | **Clean up** (S3) | S3 | `s3:ListAllMyBuckets`, `s3:ListBucket`, `s3:ListBucketVersions`, `s3:DeleteObject`, `s3:DeleteObjectVersion`, `s3:DeleteBucket` |
 | **Clean up** (Transcribe) | Transcribe | `transcribe:ListTranscriptionJobs`, `transcribe:DeleteTranscriptionJob` |
-
 
 If you skip the Clean up page, you can leave out every "Clean up" permission and use `iam/policy-core.json`.
 
@@ -149,33 +196,6 @@ Tip: use a practice AWS account or a dedicated IAM user, never your root account
 | Translate with "Detect language" | `comprehend:DetectDominantLanguage` (or pick the source language yourself) |
 | Clean up | the Clean up rows in the table above |
 
-## Setup (without Docker)
-```bash
-pip install -r requirements.txt
-aws configure        # access key, secret key, region
-python src/app.py
-```
-Open http://localhost:5000
-
-## Run with Docker
-```bash
-docker build -t transcribe-desk .
-
-# Pass your AWS credentials as environment variables
-docker run --rm -p 5000:5000 \
-  -e AWS_ACCESS_KEY_ID=... -e AWS_SECRET_ACCESS_KEY=... -e AWS_DEFAULT_REGION=ap-south-1 \
-  transcribe-desk
-
-# Or reuse the credentials from `aws configure`
-docker run --rm -p 5000:5000 -v ~/.aws:/home/appuser/.aws:ro transcribe-desk
-```
-Or with Docker Compose (reads a `.env` file with the same variables):
-```bash
-docker compose up --build
-```
-Open http://localhost:5000. On Windows PowerShell put each command on one line and use `$env:USERPROFILE\.aws`
-for the volume path. Never bake credentials into the image or commit `.env`.
-
 ## Workflow
 1. Create a bucket (unique, lowercase name)
 2. Upload your audio file
@@ -193,6 +213,9 @@ for the volume path. Never bake credentials into the image or commit `.env`.
 ## Warning
 "Clear all services" deletes **all** S3 buckets and Transcribe jobs in the account and region.
 Use a practice AWS account.
+
+## License
+MIT. See [LICENSE](LICENSE).
 
 ## Tech
 Python, Flask, boto3 (S3, Transcribe, Translate), HTML/CSS/JavaScript, Docker
